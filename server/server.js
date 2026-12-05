@@ -1,3 +1,6 @@
+//file is the entry point of my Express backend. It connects MongoDB, configures middleware,
+//  initializes the chatbot vector store, registers API routes for users, owners, bookings
+//  and the chatbot, and starts the server.
 import dns from 'dns';
 dns.setDefaultResultOrder('ipv4first');
 
@@ -11,7 +14,7 @@ import userRouter from "./routes/userRoutes.js";
 import ownerRouter from "./routes/ownerRoutes.js";
 import bookingRouter from "./routes/bookingRoutes.js";
 import chatbotRouter from "./routes/chatbot.js";
-import { initializeVectorStore } from "./chatbot.js";
+
 
 // Initialize Express App
 const app = express()
@@ -19,11 +22,7 @@ const app = express()
 // Connect Database
 await connectDB()
 
-// Build FAISS index in background (first run downloads the embedding model)
-initializeVectorStore().catch((error) => {
-  console.error("Chatbot vector store init failed:", error.message)
-  console.error("Server will still run — chatbot will retry on first question.")
-})
+
 
 // Middleware
 app.use(cors());

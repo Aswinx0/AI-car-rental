@@ -1,3 +1,4 @@
+//This is the detailed car page. It shows: car image ,brand/model
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { assets, dummyCarData } from '../assets/assets'

@@ -1,3 +1,4 @@
+//Sidebar menu for owner web app.
 import React, { useState } from 'react'
 import { assets, ownerMenuLinks } from '../../assets/assets'
 import { NavLink, useLocation } from 'react-router-dom';

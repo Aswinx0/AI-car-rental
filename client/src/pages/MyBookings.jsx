@@ -1,3 +1,4 @@
+//Shows all bookings info  of the logged-in user.
 import React, { useEffect, useState } from 'react'
 import { assets} from '../assets/assets'
 import Title from '../components/Title'

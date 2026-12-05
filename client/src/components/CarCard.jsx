@@ -1,3 +1,4 @@
+//Reusable card for each car.Displays:,image,brand/model
 import React from 'react'
 import { assets } from '../assets/assets'
 import { useNavigate } from 'react-router-dom'

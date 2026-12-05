@@ -1,3 +1,4 @@
+//Central asset registry:,icons,car images,logo
 import logo from "./logo.svg";
 import gmail_logo from "./gmail_logo.svg";
 import facebook_logo from "./facebook_logo.svg";

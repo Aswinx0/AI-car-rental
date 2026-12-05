@@ -1,3 +1,5 @@
+//Top navigation bar.,It handles:,home/cars/my bookings links,login/logout button
+
 import React, { useState } from 'react'
 import { assets, menuLinks } from '../assets/assets'
 import {Link, useLocation, useNavigate} from 'react-router-dom'

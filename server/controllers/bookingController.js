@@ -1,3 +1,4 @@
+//checking availability,creating booking,listing user bookings
 import Booking from "../models/Booking.js"
 import Car from "../models/Car.js";
 

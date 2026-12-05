@@ -1,3 +1,4 @@
+//It asks the user for:,pickup location,pickup date,return date
 import React, { useState } from 'react'
 import { assets, cityList } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'

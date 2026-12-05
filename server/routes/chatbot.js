@@ -1,31 +1,29 @@
+//chatbot routes file. It connects the chatbot API URLs to the actual AI functions in chatbot.js
+
 import express from "express";
-import { askChatbot, rebuildVectorStore } from "../chatbot.js";
+import { agent } from "../agent.js";
+import { protect } from "../middleware/auth.js";
 
 const chatbotRouter = express.Router();
 
-chatbotRouter.post("/ask", async (req, res) => {
+chatbotRouter.post("/ask", protect, async (req, res) => {
   try {
     const { question } = req.body;
-
     if (!question?.trim()) {
       return res.json({ success: false, message: "Question is required" });
     }
 
-    const result = await askChatbot(question);
-    res.json({ success: true, ...result });
-  } catch (error) {
-    console.error("Chatbot error:", error.message);
-    res.json({ success: false, message: error.message });
-  }
-});
+    const userId = req.user._id.toString();
 
-chatbotRouter.post("/rebuild-index", async (req, res) => {
-  try {
-    await rebuildVectorStore();
-    res.json({ success: true, message: "Vector index rebuilt from latest car data" });
+    const result = await agent.invoke(
+      { messages: [{ role: "user", content: question }] },
+      { configurable: { thread_id: userId, userId } }
+    );
+
+    res.json({ success: true, answer: result.messages.at(-1).content });
   } catch (error) {
-    console.error("Rebuild index error:", error.message);
-    res.json({ success: false, message: error.message });
+    console.error("Agent error:", error);
+    res.json({ success: false, message: "Something went wrong. Please try again." });
   }
 });
 

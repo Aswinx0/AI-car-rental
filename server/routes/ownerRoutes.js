@@ -1,3 +1,4 @@
+//owner routes file. It handles APIs that are used by car owners/admins.
 import express from "express";
 import { protect } from "../middleware/auth.js";
 import { addCar, changeRoleToOwner, deleteCar, getDashboardData, getOwnerCars, toggleCarAvailability, updateUserImage } from "../controllers/ownerController.js";

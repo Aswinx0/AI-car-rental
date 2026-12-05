@@ -1,3 +1,4 @@
+//user-related API routes and connects each route to its controller.-authentication middleware
 import express from "express";
 import { getCars, getUserData, loginUser, registerUser } from "../controllers/userController.js";
 import { protect } from "../middleware/auth.js";

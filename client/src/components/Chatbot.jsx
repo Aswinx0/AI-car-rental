@@ -1,3 +1,4 @@
+//creates the chat window, takes the user's question, sends it to your backend, gets the AI answer, and displays it.
 import React, { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";

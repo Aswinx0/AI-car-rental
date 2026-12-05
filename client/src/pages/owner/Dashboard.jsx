@@ -1,3 +1,4 @@
+//Owner analytics page with:,total cars,total bookings
 import React, { useEffect, useState } from 'react'
 import { assets, dummyDashboardData } from '../../assets/assets'
 import Title from '../../components/owner/Title'
