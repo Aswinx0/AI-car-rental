@@ -27,3 +27,17 @@ export const protect = async (req, res, next)=>{
         return res.status(401).json({success: false, message: "Not authorized"})
     }
 }
+
+export const ownerOnly = (req, res, next)=>{
+    if(req.user?.role !== "owner"){
+        return res.status(403).json({success: false, message: "Owner access required"})
+    }
+    next();
+}
+
+export const userOnly = (req, res, next)=>{
+    if(req.user?.role !== "user"){
+        return res.status(403).json({success: false, message: "User access required"})
+    }
+    next();
+}

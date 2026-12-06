@@ -22,7 +22,7 @@ async function getDocStore() {
   return docStore;
 }
 
-const searchCars = tool(
+export const searchCars = tool(
   async ({ location, maxPrice, minSeats, pickupDate, returnDate }) => {
     const q = { isAvaliable: true };
     if (location) q.location = new RegExp(location, "i");
@@ -62,7 +62,7 @@ const searchCars = tool(
   }
 );
 
-const searchCompanyDocs = tool(
+export const searchCompanyDocs = tool(
   async ({ query }) => {
     const docs = await (await getDocStore()).similaritySearch(query, 4);
     return docs.map((d) => d.pageContent).join("\n---\n");

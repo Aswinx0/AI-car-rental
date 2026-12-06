@@ -7,6 +7,7 @@ import Car from "../models/Car.js";
 const checkAvailability = async (car, pickupDate, returnDate)=>{
     const bookings = await Booking.find({
         car,
+        status: {$ne: "cancelled"},
         pickupDate: {$lte: returnDate},
         returnDate: {$gte: pickupDate},
     })
@@ -87,7 +88,15 @@ export const getOwnerBookings = async (req, res)=>{
         if(req.user.role !== 'owner'){
             return res.json({ success: false, message: "Unauthorized" })
         }
-        const bookings = await Booking.find({owner: req.user._id}).populate('car user').select("-user.password").sort({createdAt: -1 })
+
+        const ownedCars = await Car.find({owner: req.user._id}).select("_id")
+        const ownedCarIds = ownedCars.map(car => car._id)
+        const bookings = await Booking.find({
+            $or: [
+                {owner: req.user._id},
+                {car: {$in: ownedCarIds}}
+            ]
+        }).populate("car user").select("-user.password").sort({createdAt: -1})
         res.json({success: true, bookings})
     } catch (error) {
         console.log(error.message);
@@ -101,9 +110,20 @@ export const changeBookingStatus = async (req, res)=>{
         const {_id} = req.user;
         const {bookingId, status} = req.body
 
-        const booking = await Booking.findById(bookingId)
+        if(!["pending", "confirmed", "cancelled"].includes(status)){
+            return res.json({ success: false, message: "Invalid status"})
+        }
 
-        if(booking.owner.toString() !== _id.toString()){
+        const booking = await Booking.findById(bookingId)
+        if(!booking){
+            return res.json({ success: false, message: "Booking not found"})
+        }
+
+        const car = await Car.findById(booking.car)
+        const canManage = car?.owner?.toString() === _id.toString() ||
+            booking.owner?.toString() === _id.toString()
+
+        if(!canManage){
             return res.json({ success: false, message: "Unauthorized"})
         }
 

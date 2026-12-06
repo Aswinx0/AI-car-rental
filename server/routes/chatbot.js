@@ -1,29 +1,60 @@
 //chatbot routes file. It connects the chatbot API URLs to the actual AI functions in chatbot.js
-
 import express from "express";
-import { agent } from "../agent.js";
+import { Command } from "@langchain/langgraph";
+import { graph } from "../graph.js";
 import { protect } from "../middleware/auth.js";
 
 const chatbotRouter = express.Router();
+const cfg = (userId) => ({ configurable: { thread_id: userId, userId } });
+
+const reply = async (res, result, userId) => {
+  let pending = result.__interrupt__?.[0]?.value;
+  if (!pending) {
+    const snap = await graph.getState(cfg(userId));
+    pending = snap.tasks?.[0]?.interrupts?.[0]?.value;
+  }
+  if (pending) return res.json({ success: true, type: "confirm_booking", booking: pending });
+  res.json({ success: true, type: "message", answer: result.messages.at(-1).content });
+};
 
 chatbotRouter.post("/ask", protect, async (req, res) => {
   try {
     const { question } = req.body;
-    if (!question?.trim()) {
-      return res.json({ success: false, message: "Question is required" });
-    }
-
+    if (!question?.trim()) return res.json({ success: false, message: "Question is required" });
     const userId = req.user._id.toString();
 
-    const result = await agent.invoke(
-      { messages: [{ role: "user", content: question }] },
-      { configurable: { thread_id: userId, userId } }
-    );
+    // A paused booking must be confirmed or cancelled first
+    const snap = await graph.getState(cfg(userId));
+    if (snap.next?.length) {
+      return res.json({ success: false, message: "Please confirm or cancel the pending booking first." });
+    }
 
-    res.json({ success: true, answer: result.messages.at(-1).content });
+    await reply(res, await graph.invoke({ messages: [{ role: "user", content: question }] }, cfg(userId)), userId);
   } catch (error) {
-    console.error("Agent error:", error);
+    console.error("Graph error:", error);
     res.json({ success: false, message: "Something went wrong. Please try again." });
+  }
+});
+
+chatbotRouter.post("/confirm", protect, async (req, res) => {
+  try {
+    const userId = req.user._id.toString();
+    const approved = req.body.approved === true;
+    await reply(res, await graph.invoke(new Command({ resume: approved }), cfg(userId)), userId);
+  } catch (error) {
+    console.error("Confirm error:", error);
+    res.json({ success: false, message: "Something went wrong. Please try again." });
+  }
+});
+
+chatbotRouter.get("/pending", protect, async (req, res) => {
+  try {
+    const userId = req.user._id.toString();
+    const snap = await graph.getState(cfg(userId));
+    const pending = snap.tasks?.[0]?.interrupts?.[0]?.value;
+    res.json({ success: true, booking: pending ?? null });
+  } catch (error) {
+    res.json({ success: false, booking: null });
   }
 });
 

@@ -7,18 +7,6 @@ import fs from "fs";
 
 
 
-// API to Change Role of User
-export const changeRoleToOwner = async (req, res)=>{
-    try {
-        const {_id} = req.user;
-        await User.findByIdAndUpdate(_id, {role: "owner"})
-        res.json({success: true, message: "Now you can list cars"})
-    } catch (error) {
-        console.log(error.message);
-        res.json({success: false, message: error.message})
-    }
-}
-
 // API to List Car
 
 export const addCar = async (req, res)=>{
@@ -129,10 +117,16 @@ export const getDashboardData = async (req, res) =>{
         }
 
         const cars = await Car.find({owner: _id})
-        const bookings = await Booking.find({ owner: _id }).populate('car').sort({ createdAt: -1 });
-
-        const pendingBookings = await Booking.find({owner: _id, status: "pending" })
-        const completedBookings = await Booking.find({owner: _id, status: "confirmed" })
+        const ownedCarIds = cars.map(car => car._id)
+        const bookingFilter = {
+            $or: [
+                {owner: _id},
+                {car: {$in: ownedCarIds}}
+            ]
+        }
+        const bookings = await Booking.find(bookingFilter).populate('car').sort({ createdAt: -1 });
+        const pendingBookings = await Booking.find({...bookingFilter, status: "pending"})
+        const completedBookings = await Booking.find({...bookingFilter, status: "confirmed"})
 
         // Calculate monthlyRevenue from bookings where status is confirmed
         const monthlyRevenue = bookings.slice().filter(booking => booking.status === 'confirmed').reduce((acc, booking)=> acc + booking.price, 0)
