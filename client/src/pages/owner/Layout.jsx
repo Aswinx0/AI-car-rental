@@ -6,13 +6,21 @@ import { Outlet } from 'react-router-dom'
 import { useAppContext } from '../../context/AppContext'
 
 const Layout = () => {
-  const {isOwner, navigate} = useAppContext()
+  const {isOwner, authLoading, navigate} = useAppContext()
 
   useEffect(()=>{
-    if(!isOwner){
+    if(!authLoading && !isOwner){
       navigate('/')
     }
-  },[isOwner])
+  },[isOwner, authLoading, navigate])
+
+  if(authLoading){
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if(!isOwner){
+    return null
+  }
   return (
     <div className='flex flex-col'>
       <NavbarOwner />

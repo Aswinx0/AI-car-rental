@@ -65,6 +65,11 @@ const ManageCars = () => {
       
       <Title title="Manage Cars" subTitle="View all listed cars, update their details, or remove them from the booking platform."/>
 
+      {cars.length === 0 ? (
+        <div className='max-w-3xl w-full border border-borderColor rounded-md mt-6 p-6 text-gray-500'>
+          You have not listed any cars yet. Add a car from the owner dashboard to manage it here.
+        </div>
+      ) : (
       <div className='max-w-3xl w-full rounded-md overflow-hidden border border-borderColor mt-6'>
 
         <table className='w-full border-collapse text-left text-sm text-gray-600'>
@@ -111,6 +116,7 @@ const ManageCars = () => {
         </table>
 
       </div>
+      )}
 
     </div>
   )

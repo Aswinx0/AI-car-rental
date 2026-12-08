@@ -1,11 +1,11 @@
-//It can switch between:,login,register
 import React from 'react'
 import { useAppContext } from '../context/AppContext';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 
 const Login = () => {
 
-    const {setShowLogin, axios, setToken, navigate} = useAppContext()
+    const {axios, loginWithToken, navigate, user, logout} = useAppContext()
 
     const [state, setState] = React.useState("login");
     const [name, setName] = React.useState("");
@@ -18,10 +18,8 @@ const Login = () => {
             const {data} = await axios.post(`/api/user/${state}`, {name, email, password})
 
             if (data.success) {
+                await loginWithToken(data.token)
                 navigate('/')
-                setToken(data.token)
-                localStorage.setItem('token', data.token)
-                setShowLogin(false)
             }else{
                 toast.error(data.message)
             }
@@ -33,9 +31,12 @@ const Login = () => {
     }
 
   return (
-    <div onClick={()=> setShowLogin(false)} className='fixed top-0 bottom-0 left-0 right-0 z-100 flex items-center text-sm text-gray-600 bg-black/50'>
+    <div className='min-h-[calc(100vh-5rem)] flex items-center text-sm text-gray-600 bg-light'>
 
-      <form onSubmit={onSubmitHandler} onClick={(e)=>e.stopPropagation()} className="flex flex-col gap-4 m-auto items-start p-8 py-12 w-80 sm:w-[352px] rounded-lg shadow-xl border border-gray-200 bg-white">
+      {user && (
+        <button onClick={logout} className="absolute top-24 right-8 text-primary">Logout</button>
+      )}
+      <form onSubmit={onSubmitHandler} className="flex flex-col gap-4 m-auto items-start p-8 py-12 w-80 sm:w-[352px] rounded-lg shadow-xl border border-gray-200 bg-white">
             <p className="text-2xl font-medium m-auto">
                 <span className="text-primary">User</span> {state === "login" ? "Login" : "Sign Up"}
             </p>
@@ -65,6 +66,7 @@ const Login = () => {
             <button className="bg-primary hover:bg-blue-800 transition-all text-white w-full py-2 rounded-md cursor-pointer">
                 {state === "register" ? "Create Account" : "Login"}
             </button>
+            <Link to="/owner/login" className="text-primary m-auto">Owner login</Link>
         </form>
     </div>
   )

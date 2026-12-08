@@ -9,6 +9,7 @@ import { FaissStore } from "@langchain/community/vectorstores/faiss";
 import { CohereEmbeddings } from "@langchain/cohere";
 import Car from "./models/Car.js";
 import { bookCar, isCarAvailable } from "./services/bookingService.js";
+import { CohereRerank } from "@langchain/cohere";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOCS_STORE_PATH = path.join(__dirname, "vectorstore-docs");
@@ -21,6 +22,11 @@ async function getDocStore() {
   );
   return docStore;
 }
+const reranker = new CohereRerank({
+  apiKey: process.env.COHERE_API_KEY,
+  model: "rerank-v3.5",
+  topN: 4,
+});
 
 export const searchCars = tool(
   async ({ location, maxPrice, minSeats, pickupDate, returnDate }) => {
@@ -62,11 +68,22 @@ export const searchCars = tool(
   }
 );
 
-export const searchCompanyDocs = tool(
-  async ({ query }) => {
-    const docs = await (await getDocStore()).similaritySearch(query, 4);
-    return docs.map((d) => d.pageContent).join("\n---\n");
-  },
+export const searchCompanyDocs = tool(//reranker
+async ({ query }) => {
+  // Stage 1: wide net from FAISS
+  const candidates = await (await getDocStore()).similaritySearch(query, 15);
+
+  // Stage 2: rerank, with a fallback if the call fails
+  let best = candidates.slice(0, 4);
+  try {
+    const ranked = await reranker.rerank(candidates.map((d) => d.pageContent), query);
+    best = ranked.map((r) => candidates[r.index]);
+  } catch (e) {
+    console.error("Rerank failed, using FAISS order:", e.message);
+  }
+
+  return best.map((d) => d.pageContent).join("\n---\n");
+},
   {
     name: "search_company_docs",
     description:

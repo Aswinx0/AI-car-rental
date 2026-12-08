@@ -16,10 +16,37 @@ export const AppProvider = ({ children })=>{
     const [user, setUser] = useState(null)
     const [isOwner, setIsOwner] = useState(false)
     const [showLogin, setShowLogin] = useState(false)
+    const [authLoading, setAuthLoading] = useState(true)
     const [pickupDate, setPickupDate] = useState('')
     const [returnDate, setReturnDate] = useState('')
 
     const [cars, setCars] = useState([])
+
+    const loginWithToken = async (newToken)=>{
+        setAuthLoading(true)
+        localStorage.setItem('token', newToken)
+        axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`
+        setToken(newToken)
+
+        try {
+            const {data} = await axios.get('/api/user/data')
+            if(!data.success){
+                throw new Error(data.message || 'Unable to load account')
+            }
+            setUser(data.user)
+            setIsOwner(data.user.role === 'owner')
+            return data.user
+        } catch (error) {
+            localStorage.removeItem('token')
+            axios.defaults.headers.common['Authorization'] = ''
+            setToken(null)
+            setUser(null)
+            setIsOwner(false)
+            throw error
+        } finally {
+            setAuthLoading(false)
+        }
+    }
 
     // Function to check if user is logged in
     const fetchUser = async ()=>{
@@ -38,6 +65,8 @@ export const AppProvider = ({ children })=>{
             } else {
                 toast.error(error.message)
             }
+        } finally {
+            setAuthLoading(false)
         }
     }
     // Function to fetch all cars from the server
@@ -69,22 +98,20 @@ export const AppProvider = ({ children })=>{
 
     // useEffect to retrieve the token from localStorage
     useEffect(()=>{
-        const token = localStorage.getItem('token')
-        setToken(token)
+        const savedToken = localStorage.getItem('token')
+        if(savedToken){
+            axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`
+            setToken(savedToken)
+            fetchUser()
+        } else {
+            setAuthLoading(false)
+        }
         fetchCars()
     },[])
 
-    // useEffect to fetch user data when token is available
-    useEffect(()=>{
-        if(token){
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
-            fetchUser()
-        }
-    },[token])
-
     const value = {
         navigate, currency, axios, user, setUser,
-        token, setToken, isOwner, setIsOwner, fetchUser, showLogin, setShowLogin, logout, fetchCars, cars, setCars, 
+        token, setToken, isOwner, setIsOwner, authLoading, loginWithToken, fetchUser, showLogin, setShowLogin, logout, fetchCars, cars, setCars,
         pickupDate, setPickupDate, returnDate, setReturnDate
     }
 
