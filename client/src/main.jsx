@@ -1,3 +1,4 @@
+//It is the entry point of your React frontend. initialise React and wrap your entire application with the providers and configurations
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'

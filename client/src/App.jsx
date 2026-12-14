@@ -1,3 +1,4 @@
+//It acts as the main component that controls which page is displayed based on the URL.
 import React from 'react'
 import Navbar from './components/Navbar'
 import { Route, Routes, useLocation } from 'react-router-dom'
