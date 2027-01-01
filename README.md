@@ -182,7 +182,7 @@ Protected routes expect the header `Authorization: Bearer <token>`.
 - **Frontend (Vercel):** set `VITE_BASE_URL` to the Render service URL.
 - **Database (MongoDB Atlas):** allow the backend's IP in Network Access.
 
-Render's free tier sleeps after inactivity, so the first request can take a while.
+Render's free tier sleeps after inactivity, so the first request can take a while-.
 
 ## 🗺️ Roadmap
 

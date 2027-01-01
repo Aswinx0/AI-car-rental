@@ -14,4 +14,4 @@ ownerRouter.post("/delete-car", protect, ownerOnly, deleteCar)
 ownerRouter.get('/dashboard', protect, ownerOnly, getDashboardData)
 ownerRouter.post('/update-image', protect, ownerOnly, upload.single("image"), updateUserImage)
 
-export default ownerRouter;
+export default ownerRouter ;
