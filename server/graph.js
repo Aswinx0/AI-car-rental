@@ -1,3 +1,6 @@
+//implements your AI agent using LangGraph. It connects the LLM, car search 
+// tools, company-document search, booking services, and human confirmation 
+// into one workflow.
 import { StateGraph, MessagesAnnotation, START, END, MemorySaver, interrupt } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { ToolMessage, SystemMessage } from "@langchain/core/messages";
